@@ -30,7 +30,7 @@ def run_ab_test(num_requests, concurrency, user):
     cmd = ["ab", "-k", "-n", str(num_requests), "-c", str(concurrency), url]
     
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
         output = result.stdout
         
         # Analyse du temps par requête moyen
@@ -87,7 +87,7 @@ def benchmark_concurrency():
                     'FAILED': failed
                 })
             else:
-                print(f"Echec")
+                print(f"Failed")
                 results.append({
                     'PARAM': conc,
                     'AVG_TIME': 'N/A',
@@ -130,7 +130,7 @@ def benchmark_posts():
             avg_time, failed = run_ab_test(num_requests=50, concurrency=50, user="user1")
             
             if avg_time is not None:
-                print(f" {avg_time:.2f}ms (Echec: {failed})")
+                print(f" {avg_time:.2f}ms (Failed: {failed})")
                 results.append({
                     'PARAM': posts,
                     'AVG_TIME': f"{avg_time:.2f}ms",
@@ -138,7 +138,7 @@ def benchmark_posts():
                     'FAILED': failed
                 })
             else:
-                print(f" Echec")
+                print(f" Failed")
                 results.append({
                     'PARAM': posts,
                     'AVG_TIME': 'N/A',
@@ -181,7 +181,7 @@ def benchmark_fanout():
             avg_time, failed = run_ab_test(num_requests=50, concurrency=50, user="user1")
             
             if avg_time is not None:
-                print(f" {avg_time:.2f}ms (Echec: {failed})")
+                print(f" {avg_time:.2f}ms (Failed: {failed})")
                 results.append({
                     'PARAM': followers,
                     'AVG_TIME': f"{avg_time:.2f}ms",
@@ -189,7 +189,7 @@ def benchmark_fanout():
                     'FAILED': failed
                 })
             else:
-                print(f" Echec")
+                print(f" Failed")
                 results.append({
                     'PARAM': followers,
                     'AVG_TIME': 'N/A',

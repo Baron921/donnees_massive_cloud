@@ -44,7 +44,7 @@ python3 seed.py --users 1000 --posts 50000 --follows-min 20 --follows-max 20 --p
 ```bash
 python3 benchmark_tinyinsta.py
 ```
-* Commande pour nettoyer de la base de données en cas d'erreur :
+* Commande pour vider la base de données en cas d'erreur :
 ```bash
 python3 clear.py
 ```
@@ -55,7 +55,7 @@ L'application TinyInsta utilisée pour ce benchmark est déployée à l'URL suiv
 
 **URL de la Webapp :** https://test-xdsp.ew.r.appspot.com
 
-**URL gitlab :** https://test-xdsp.ew.r.appspot.com
+**URL gitlab :** https://gitlab.univ-nantes.fr/E25D698W/massive_data_project
 
 ## 5. Résultats des Benchmarks
 
