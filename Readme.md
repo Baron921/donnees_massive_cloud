@@ -10,16 +10,16 @@ en utilisant Datastore (Firestore en mode Datastore).
 
 
 L'objectif principal est de mesurer l'évolution du temps d'exécution (latence) de la requête critique `timeline` en fonction de deux facteurs :
-1.  L'augmentation du **nombre d'utilisateurs simultanés (charge)**.
-2.  L'augmentation de la **taille des données** (nombre de posts et complexité du fanout).
+1.  L'augmentation du **nombre d'utilisateurs simultanés (charge)**
+2.  L'augmentation de la **taille des données** (nombre de posts et complexité du fanout)
 
 ## 2. Structure et Exécution du benchmark
 
 ### 2.1. Prérequis
 
-* Projet GCP avec App Engine et Datastore configuré.
-* `gcloud` CLI et `apache-bench` (`ab`) installés.
-* Dépendances Python installées (`pip install -r requirements.txt`).
+* Projet GCP avec App Engine et Datastore configuré
+* `gcloud` CLI installés
+* Dépendances Python installées (`pip install -r requirements.txt`)
 
 ### 2.2. Fichiers clés
 
