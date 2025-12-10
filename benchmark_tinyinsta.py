@@ -22,9 +22,9 @@ OUTPUT_DIR = "out"
 # Créer le dossier de sortie (avec gestion d'erreur)
 try:
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    print(f"✓ Dossier de sortie: {os.path.abspath(OUTPUT_DIR)}")
+    print(f" Dossier de sortie: {os.path.abspath(OUTPUT_DIR)}")
 except Exception as e:
-    print(f"⚠️ Impossible de créer le dossier {OUTPUT_DIR}: {e}")
+    print(f"️ Impossible de créer le dossier {OUTPUT_DIR}: {e}")
     OUTPUT_DIR = "."  # Utiliser le dossier courant en fallback
 
 # Nombre d'utilisateurs dans tous les datasets
@@ -149,7 +149,7 @@ class BenchmarkRunner:
         df = pd.DataFrame(results)
         csv_path = os.path.join(OUTPUT_DIR, 'conc.csv')
         df.to_csv(csv_path, index=False)
-        print(f"\n✓ Résultats sauvegardés: {csv_path}")
+        print(f"\n Résultats sauvegardés: {csv_path}")
 
         # Générer le graphique
         self.plot_barplot(df, 'conc.png',
@@ -183,7 +183,7 @@ class BenchmarkRunner:
             print(f"\n--- Dataset '{prefix}' ({total_posts} posts, ~{posts_per_user} posts/user) ---")
 
             # Génération automatique du dataset
-            print(f"🔄 Génération du dataset '{prefix}'...")
+            print(f" Génération du dataset '{prefix}'...")
             seed_data(base_url, TOTAL_USERS_IN_DATASET, total_posts, followees, prefix, admin_token)
 
             # Attendre l'indexation Datastore
@@ -210,7 +210,7 @@ class BenchmarkRunner:
         df = pd.DataFrame(results)
         csv_path = os.path.join(OUTPUT_DIR, 'post.csv')
         df.to_csv(csv_path, index=False)
-        print(f"\n✓ Résultats sauvegardés: {csv_path}")
+        print(f"\n Résultats sauvegardés: {csv_path}")
 
         # Générer le graphique
         self.plot_barplot(df, 'post.png',
@@ -232,8 +232,8 @@ class BenchmarkRunner:
 
         # (followees, prefix)
         experiment_sets = [
-            (10, 'bench'),
-            (50, 'bench'),
+            (10, 'fanout10'),
+            (50, 'fanout50'),
             (100, 'fanout100'),
         ]
         results = []
@@ -242,10 +242,6 @@ class BenchmarkRunner:
 
         for followees, prefix in experiment_sets:
             print(f"\n--- Dataset '{prefix}' ({followees} followees/user) ---")
-
-            # Génération automatique du dataset
-            print(f"🔄 Génération du dataset '{prefix}'...")
-            seed_data(base_url, TOTAL_USERS_IN_DATASET, total_posts, followees, prefix, admin_token)
 
             # Attendre l'indexation Datastore
             print("⏳ Attente 30s pour l'indexation Datastore...")
@@ -271,7 +267,7 @@ class BenchmarkRunner:
         df = pd.DataFrame(results)
         csv_path = os.path.join(OUTPUT_DIR, 'fanout.csv')
         df.to_csv(csv_path, index=False)
-        print(f"\n✓ Résultats sauvegardés: {csv_path}")
+        print(f"\n Résultats sauvegardés: {csv_path}")
 
         # Générer le graphique
         self.plot_barplot(df, 'fanout.png',
@@ -315,7 +311,7 @@ class BenchmarkRunner:
         # Sauvegarder
         plot_path = os.path.join(OUTPUT_DIR, filename)
         plt.savefig(plot_path, dpi=300, bbox_inches='tight')
-        print(f"✓ Graphique sauvegardé: {plot_path}")
+        print(f"Graphique sauvegardé: {plot_path}")
 
         plt.close()
 
@@ -335,7 +331,7 @@ def seed_data(base_url: str, num_users: int, total_posts: int,
     """
     posts_per_user = total_posts // num_users if num_users > 0 else 0
 
-    print(f"\n🌱 Génération des données...")
+    print(f"\n Génération des données...")
     print(f"  Users: {num_users} (Préfixe: {prefix})")
     print(f"  Total Posts: {total_posts} (~{posts_per_user} posts/user)")
     print(f"  Followees/user: {followees_per_user}")
@@ -349,7 +345,8 @@ def seed_data(base_url: str, num_users: int, total_posts: int,
         'posts': total_posts,
         'follows_min': followees_per_user,
         'follows_max': followees_per_user,
-        'prefix': prefix
+        'prefix': prefix,
+        'token': admin_token  # Token aussi dans l'URL
     }
 
     # CORRECTION: Header selon main.py du prof
@@ -359,11 +356,12 @@ def seed_data(base_url: str, num_users: int, total_posts: int,
 
     try:
         start = time.time()
-        response = requests.post(url, params=params, headers=headers, timeout=600)
+        # Timeout long (2h) car 1M posts prend du temps
+        response = requests.post(url, params=params, headers=headers, timeout=7200)
         elapsed = time.time() - start
 
         if response.status_code == 200:
-            print(f"✓ Données générées en {elapsed:.1f}s")
+            print(f" Données générées en {elapsed:.1f}s")
             try:
                 data = response.json()
                 print(f"  Users créés: {data.get('users_created', '?')}")
@@ -371,17 +369,17 @@ def seed_data(base_url: str, num_users: int, total_posts: int,
             except:
                 pass
         elif response.status_code == 403:
-            print(f"⛔ ACCÈS REFUSÉ (403)")
+            print(f" ACCÈS REFUSÉ (403)")
             print(f"   Vérifiez le token SEED_TOKEN dans app.yaml")
             print(f"   Token utilisé: {admin_token[:10]}...")
         else:
-            print(f"⚠ Erreur {response.status_code}")
+            print(f" Erreur {response.status_code}")
             print(f"   Réponse: {response.text[:300]}")
     except requests.Timeout:
-        print(f"⏱️  Timeout après 600s")
+        print(f" Timeout après 600s")
         print("   La génération continue probablement côté serveur...")
     except Exception as e:
-        print(f"❌ Erreur: {type(e).__name__} - {e}")
+        print(f" Erreur: {type(e).__name__} - {e}")
 
 
 def main():
@@ -390,7 +388,7 @@ def main():
     print("  TINYINSTA BENCHMARK SYSTEM")
     print("  Version corrigée pour le projet du prof")
     print("=" * 80)
-    print(f"\n📍 Configuration:")
+    print(f"\n Configuration:")
     print(f"   URL: {BASE_URL}")
     print(f"   Token: {SEED_TOKEN}")
 
@@ -401,77 +399,59 @@ def main():
         print("\n" + "=" * 80)
         print("MENU:")
         print("  1. Test rapide (5 users)")
-        print("  2. Générer dataset manuel")
-        print("  3. Expérience 1: Concurrence")
-        print("  4. Expérience 2: Posts")
-        print("  5. Expérience 3: Fanout")
-        print("  6. Tout exécuter (⚠️ LONG: 3-4h)")
+        print("  2. Expérience 1: Concurrence")
+        print("  3. Expérience 2: Posts")
+        print("  4. Expérience 3: Fanout")
+        print("  5. Tout exécuter (OPÉRATION LONGUE")
         print("  0. Quitter")
         print("=" * 80)
 
         choice = input("\nVotre choix: ").strip()
 
         if choice == '1':
-            print("\n🧪 Test rapide...")
+            print("\n Test rapide...")
             print("Génération de 5 users pour test...")
             seed_data(BASE_URL, 5, 20, 2, 'test', SEED_TOKEN)
             time.sleep(5)
             print("\nTest de 3 timelines simultanées...")
             result = asyncio.run(runner.benchmark_concurrent_users(3, 'test'))
-            print(f"\n✓ Temps moyen: {result['avg_time_ms']:.2f}ms")
+            print(f"\n Temps moyen: {result['avg_time_ms']:.2f}ms")
             print(f"  Échecs: {result['failed_count']}")
 
         elif choice == '2':
-            print("\n--- Génération de données ---")
-            try:
-                num_users = int(input("Nombre d'utilisateurs (ex: 1000): "))
-                total_posts = int(input("Total posts (ex: 50000): "))
-                followees = int(input("Followees par user (ex: 20): "))
-                prefix = input("Préfixe (ex: bench, posts10): ").strip()
-
-                seed_data(BASE_URL, num_users, total_posts, followees, prefix, SEED_TOKEN)
-            except ValueError:
-                print("❌ Valeurs invalides")
-
-        elif choice == '3':
-            print("\n⚠️  Prérequis: Dataset 'bench' doit exister")
+            print("\n Prérequis: Dataset 'bench' doit exister")
             print("   (1000 users, 50000 posts, 20 followees)")
 
             if input("\nGénérer le dataset 'bench' maintenant? (y/n): ").lower() == 'y':
                 seed_data(BASE_URL, 1000, 50000, 20, 'bench', SEED_TOKEN)
-                print("\n⏳ Attente 30s pour l'indexation...")
+                print("\n Attente 30s pour l'indexation...")
                 time.sleep(30)
 
-            if input("\nLancer l'expérience 1? (y/n): ").lower() == 'y':
+            if input("\nVoulez-vous lancer l'expérience 1 ? (y/n): ").lower() == 'y':
                 runner.run_concurrency_experiment()
 
-        elif choice == '4':
-            print("\n⚠️  Cette expérience génère 3 datasets:")
-            print("   - posts10:  10k posts (~5 min)")
-            print("   - posts100: 100k posts (~15 min)")
-            print("   - posts1k:  1M posts (~1-2h)")
+        elif choice == '3':
+            print("\n Cette expérience génère 3 datasets:")
+            print("   - posts10:  10k posts")
+            print("   - posts100: 100k posts")
+            print("   - posts1k:  1M posts")
 
-            if input("\nContinuer? (y/n): ").lower() == 'y':
+            if input("\nContinuer ? (y/n): ").lower() == 'y':
                 runner.run_posts_experiment(BASE_URL, SEED_TOKEN)
 
-        elif choice == '5':
-            print("\n⚠️  Cette expérience génère 3 datasets:")
+        elif choice == '4':
+            print("\n Cette expérience génère 3 datasets:")
             print("   - fanout10:  100k posts")
             print("   - fanout50:  100k posts")
             print("   - fanout100: 100k posts")
-            print("   Durée estimée: ~45 min")
 
-            if input("\nContinuer? (y/n): ").lower() == 'y':
+            if input("\nContinuer ? (y/n): ").lower() == 'y':
                 runner.run_fanout_experiment(BASE_URL, SEED_TOKEN)
 
-        elif choice == '6':
-            print("\n🚀 EXÉCUTION COMPLÈTE")
-            print("\n⚠️  ATTENTION:")
-            print("   - Durée totale: 3-4 heures")
-            print("   - Coût estimé: 5-7$")
-            print("   - Données générées: ~1.5M posts")
+        elif choice == '5':
+            print("\n EXÉCUTION COMPLÈTE")
 
-            if input("\nConfirmer l'exécution complète? (yes/no): ").lower() == 'yes':
+            if input("\nConfirmer l'exécution complète? (y/n): ").lower() == 'y':
                 # Expérience 1
                 print("\n" + "="*80)
                 print("ÉTAPE 1/3: Expérience Concurrence")
@@ -494,18 +474,18 @@ def main():
 
                 print("\n" + "="*80)
                 print("✅ TOUS LES BENCHMARKS TERMINÉS!")
-                print(f"📁 Résultats dans: {OUTPUT_DIR}/")
+                print(f"Résultats dans: {OUTPUT_DIR}/")
                 print("   - conc.csv / conc.png")
                 print("   - post.csv / post.png")
                 print("   - fanout.csv / fanout.png")
                 print("="*80)
 
         elif choice == '0':
-            print("\nAu revoir! 👋")
+            print("\nAu revoir!")
             break
 
         else:
-            print("❌ Choix invalide")
+            print(" Choix invalide")
 
 
 if __name__ == "__main__":
