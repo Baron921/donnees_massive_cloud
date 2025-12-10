@@ -182,10 +182,6 @@ class BenchmarkRunner:
             posts_per_user = total_posts // TOTAL_USERS_IN_DATASET
             print(f"\n--- Dataset '{prefix}' ({total_posts} posts, ~{posts_per_user} posts/user) ---")
 
-            # Génération automatique du dataset
-            print(f" Génération du dataset '{prefix}'...")
-            seed_data(base_url, TOTAL_USERS_IN_DATASET, total_posts, followees, prefix, admin_token)
-
             # Attendre l'indexation Datastore
             print("⏳ Attente 30s pour l'indexation Datastore...")
             time.sleep(30)
@@ -197,7 +193,7 @@ class BenchmarkRunner:
                 result = asyncio.run(self.benchmark_concurrent_users(concurrent_users, prefix))
 
                 results.append({
-                    'PARAM': total_posts,
+                    'PARAM': posts_per_user,
                     'AVG_TIME': f"{result['avg_time_ms']:.2f}ms",
                     'RUN': run,
                     'FAILED': result['failed_count']
@@ -422,16 +418,11 @@ def main():
             print("\n Prérequis: Dataset 'bench' doit exister")
             print("   (1000 users, 50000 posts, 20 followees)")
 
-            if input("\nGénérer le dataset 'bench' maintenant? (y/n): ").lower() == 'y':
-                seed_data(BASE_URL, 1000, 50000, 20, 'bench', SEED_TOKEN)
-                print("\n Attente 30s pour l'indexation...")
-                time.sleep(30)
-
             if input("\nVoulez-vous lancer l'expérience 1 ? (y/n): ").lower() == 'y':
                 runner.run_concurrency_experiment()
 
         elif choice == '3':
-            print("\n Cette expérience génère 3 datasets:")
+            print("\n 3 datasets à évaluer :")
             print("   - posts10:  10k posts")
             print("   - posts100: 100k posts")
             print("   - posts1k:  1M posts")
@@ -440,7 +431,7 @@ def main():
                 runner.run_posts_experiment(BASE_URL, SEED_TOKEN)
 
         elif choice == '4':
-            print("\n Cette expérience génère 3 datasets:")
+            print("\n Expérience sur 3 datasets:")
             print("   - fanout10:  100k posts")
             print("   - fanout50:  100k posts")
             print("   - fanout100: 100k posts")
