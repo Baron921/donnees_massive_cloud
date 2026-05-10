@@ -44,7 +44,7 @@ python3 seed.py --users 1000 --posts 50000 --follows-min 20 --follows-max 20 --p
 ```bash
 python3 benchmark_tinyinsta.py
 ```
-* Commande pour vider la base de données en cas d'erreur :
+* Commande pour vider la base de données en cas d'erreur (sur GCP) :
 ```bash
 python3 clear.py
 ```
